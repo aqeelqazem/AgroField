@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#176b45"><meta name="description" content="نظام AgroField للكشوفات الزراعية">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+<title>AgroField | الكشف الحقلي</title>
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="brandmark">🌿</span><div><b>AgroField</b><small>نظام الكشوفات الزراعية</small></div></div><span id="netState" class="pill">جارٍ الفحص…</span></header>
+<main class="container">
+<section class="hero"><div><p class="eyebrow">المنظومة الوطنية للكشوفات الزراعية</p><h1>الكشف الحقلي</h1><p>تسجيل الزيارة والتشخيص والعينات والتوصيات.</p></div><div class="hero-icon">🌱</div></section>
+<section class="panel">
+<div class="section-head"><h2>بيانات المهندس والزيارة</h2><span class="step">01</span></div>
+<div class="grid two">
+<label>اسم المهندس <input id="engineerName" required placeholder="الاسم الثلاثي"></label>
+<label>الرقم الوظيفي <input id="engineerId" placeholder="الرقم الوظيفي"></label>
+<label>المحافظة <select id="governorate" required></select></label>
+<label>القضاء / الناحية <input id="district" placeholder="القضاء والناحية"></label>
+<label>تاريخ الزيارة <input id="visitDate" type="date" required></label>
+<label>نوع الزيارة <select id="visitType"><option>كشف دوري</option><option>كشف طارئ</option><option>متابعة إصابة</option><option>شكوى مزارع</option><option>مسح استكشافي</option></select></label>
+</div>
+</section>
+<section class="panel">
+<div class="section-head"><h2>المزارع والحقل</h2><span class="step">02</span></div>
+<div class="grid two">
+<label>اسم المزارع <input id="farmerName" required></label>
+<label>رقم الهاتف <input id="farmerPhone" inputmode="tel"></label>
+<label>اسم المزرعة / البستان <input id="farmName"></label>
+<label>المحصول <select id="crop"><option>نخيل</option><option>حمضيات</option><option>رمان</option><option>عنب</option><option>طماطم</option><option>خيار</option><option>قمح</option><option>شعير</option><option>ذرة</option><option>محاصيل أخرى</option></select></label>
+<label>الصنف / العمر <input id="cropDetails" placeholder="الصنف وعمر الأشجار أو المحصول"></label>
+<label>المساحة (دونم) <input id="area" type="number" min="0" step="0.1"></label>
+<label>طريقة الري <select id="irrigation"><option value="">غير محدد</option><option>سيحي</option><option>رش</option><option>تنقيط</option><option>مختلط</option></select></label>
+<label>نوع التربة <input id="soilType"></label>
+</div>
+<div class="location-box"><div><b>الموقع الجغرافي</b><small id="coordsText">لم يتم تحديد الموقع بعد</small></div><button type="button" class="btn secondary" id="locateBtn">تحديد GPS</button></div>
+<div class="grid two"><label>خط العرض <input id="latitude" readonly></label><label>خط الطول <input id="longitude" readonly></label><label>دقة الموقع (متر) <input id="accuracy" readonly></label></div>
+</section>
+<section class="panel">
+<div class="section-head"><h2>التشخيص الحقلي</h2><span class="step">03</span></div>
+<div class="grid two">
+<label>تصنيف الإصابة <select id="pestType"><option>حشرية</option><option>أكاروسية</option><option>فطرية</option><option>بكتيرية</option><option>فيروسية</option><option>نيماتودية</option><option>أعشاب ضارة</option><option>قوارض / حيوانية</option><option>اضطراب فسيولوجي / نقص عناصر</option><option>غير محددة</option></select></label>
+<label>اسم الآفة / المرض <input id="pestName" placeholder="الاسم الشائع أو العلمي"></label>
+<label>مرحلة المحصول <input id="growthStage"></label>
+<label>شدة الإصابة <select id="severity"><option>خفيفة</option><option selected>متوسطة</option><option>شديدة</option><option>غير مقدرة</option></select></label>
+<label>نسبة الإصابة التقديرية (%) <input id="incidence" type="number" min="0" max="100" step="0.1"></label>
+<label>المساحة المتضررة (دونم) <input id="affectedArea" type="number" min="0" step="0.1"></label>
+</div>
+<label>الأعراض والمشاهدات <textarea id="symptoms" rows="3" placeholder="وصف الأعراض ومكان ظهورها وتوزيعها…"></textarea></label>
+<label>التشخيص <select id="diagnosisStatus"><option>اشتباه حقلي أولي</option><option>تشخيص حقلي مرجح</option><option>مؤكد مختبرياً</option><option>غير محسوم</option></select></label>
+</section>
+<section class="panel">
+<div class="section-head"><h2>العينات والمرفقات</h2><span class="step">04</span></div>
+<label>قرار العينة <select id="sampleDecision"><option>لا حاجة لعينة حالياً</option><option>مطلوب إرسال عينة</option><option>يحتاج تقييم إضافي</option></select></label>
+<div id="sampleFields" class="grid two hidden">
+<label>نوع العينة <select id="sampleType"><option>أوراق</option><option>ثمار</option><option>جذور</option><option>تربة</option><option>حشرة</option><option>ماء ري</option><option>أخرى</option></select></label>
+<label>عدد العينات <input id="sampleCount" type="number" min="1" value="1"></label>
+<label>المختبر المقترح <input id="labName"></label>
+<label>سبب الإرسال <input id="sampleReason"></label>
+</div>
+<label>صور / فيديو (تُحفظ محلياً في هذه النسخة؛ اربط التخزين السحابي قبل الاستخدام الفعلي)<input id="mediaFiles" type="file" accept="image/*,video/*" multiple></label>
+<div id="mediaPreview" class="muted small">لم تُختر ملفات.</div>
+</section>
+<section class="panel">
+<div class="section-head"><h2>التوصيات والمتابعة</h2><span class="step">05</span></div>
+<label>الإجراءات والتوصيات الزراعية <textarea id="recommendations" rows="3"></textarea></label>
+<label>إجراءات الوقاية والمكافحة <textarea id="prevention" rows="3"></textarea></label>
+<label>موعد المتابعة <input id="followupDate" type="date"></label>
+<label>ملاحظات إضافية <textarea id="notes" rows="2"></textarea></label>
+<div class="notice">يجب اعتماد التشخيص والتوصيات من المختص. لا تُعتمد توصية كيميائية إلا وفق تسجيل المنتج والملصق الرسمي والمحصول والآفة وفترة الأمان.</div>
+</section>
+<div class="actions"><button class="btn primary" id="saveBtn">حفظ وإرسال الكشف</button><button class="btn secondary" id="draftBtn">حفظ مسودة على الجهاز</button></div>
+<p id="formStatus" class="status" role="status"></p>
+<section class="panel"><div class="section-head"><h2>الكشوفات المحفوظة محلياً</h2><button class="text-btn" id="exportBtn">تصدير JSON</button></div><div id="localList" class="muted">لا توجد سجلات محلية.</div></section>
+</main>
+<footer>AgroField · النسخة التشغيلية الأولية · العراق</footer>
+<script src="config.js"></script><script src="app.js"></script>
+</body></html>

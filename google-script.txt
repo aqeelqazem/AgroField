@@ -1,0 +1,31 @@
+/*
+ * AgroField Google Apps Script API — النسخة الأولية
+ * 1) أنشئ Google Sheet فارغاً.
+ * 2) Extensions > Apps Script والصق هذا الملف.
+ * 3) شغّل setup() مرة واحدة ووافق على الصلاحيات.
+ * 4) Deploy > New deployment > Web app.
+ *    Execute as: Me
+ *    Who has access: Anyone (للتجربة فقط؛ راجع تنبيه الأمان في README).
+ * 5) انسخ رابط /exec إلى config.js.
+ */
+const SHEET_ID = ""; // اتركه فارغاً إذا كان السكربت مرتبطاً مباشرة بجدول البيانات
+const TABS = {
+  Visits: ["recordId","createdAt","visitDate","engineerName","engineerId","governorate","district","visitType","farmerName","farmerPhone","farmName","crop","cropDetails","area","irrigation","soilType","latitude","longitude","accuracy","pestType","pestName","growthStage","severity","incidence","affectedArea","symptoms","diagnosisStatus","sampleDecision","sampleId","sampleType","sampleCount","labName","sampleReason","recommendations","prevention","followupDate","notes","status"],
+  LabResults: ["resultId","sampleId","recordId","labOfficer","labStatus","testDate","labResult","labDiagnosis","labRecommendation","createdAt"],
+  Media: ["mediaId","recordId","fileName","mimeType","size","storageUrl","createdAt"],
+  Engineers: ["engineerId","engineerName","governorate","role","active"],
+  Farmers: ["farmerId","farmerName","farmerPhone","createdAt"],
+  Farms: ["farmId","farmerId","farmName","governorate","district","latitude","longitude","area","crop"],
+  FollowUps: ["followupId","recordId","followupDate","status","notes","createdAt"],
+  AuditLog: ["eventId","actor","action","recordId","createdAt"]
+};
+function book_(){return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();}
+function setup(){const ss=book_();Object.keys(TABS).forEach(name=>{let sh=ss.getSheetByName(name)||ss.insertSheet(name);if(sh.getLastRow()===0)sh.appendRow(TABS[name]);});return "AgroField tabs ready";}
+function doGet(e){try{const action=(e.parameter.action||"").toLowerCase();if(action==="listvisits")return json_({ok:true,records:read_("Visits")});if(action==="listsamples"){const visits=read_("Visits").filter(r=>r.sampleDecision==="مطلوب إرسال عينة");const results=read_("LabResults");const samples=visits.map(v=>{const result=results.filter(x=>x.sampleId===v.sampleId).slice(-1)[0];return {...v,labStatus:result?result.labStatus:(v.labStatus||"بانتظار الإرسال")};});return json_({ok:true,samples});}return json_({ok:false,error:"Unknown action"});}catch(err){return json_({ok:false,error:String(err)});}}
+function doPost(e){try{const body=JSON.parse(e.postData.contents||"{}");if(body.action==="createVisit"){const r=body.record||{};if(!r.recordId||!r.engineerName||!r.governorate||!r.farmerName)throw new Error("Missing required fields");const sh=book_().getSheetByName("Visits");const existing=read_("Visits").some(x=>x.recordId===r.recordId);if(!existing)appendObject_("Visits",r);log_(r.engineerName,"createVisit",r.recordId);return json_({ok:true,id:r.recordId,duplicate:existing});}
+if(body.action==="saveLabResult"){const r=body.result||{};if(!r.sampleId||!r.labOfficer||!r.labResult)throw new Error("Missing lab fields");const visit=read_("Visits").find(x=>x.sampleId===r.sampleId);if(!visit)throw new Error("Sample ID not found");r.resultId="LR-"+Utilities.getUuid();r.recordId=visit.recordId;r.createdAt=new Date().toISOString();appendObject_("LabResults",r);log_(r.labOfficer,"saveLabResult",r.recordId);return json_({ok:true,id:r.resultId});}
+return json_({ok:false,error:"Unknown action"});}catch(err){return json_({ok:false,error:String(err)});}}
+function read_(tab){const sh=book_().getSheetByName(tab);if(!sh||sh.getLastRow()<2)return [];const vals=sh.getDataRange().getValues(),headers=vals.shift();return vals.map(row=>{const o={};headers.forEach((h,i)=>o[h]=row[i] instanceof Date?row[i].toISOString():row[i]);return o;});}
+function appendObject_(tab,obj){const sh=book_().getSheetByName(tab);const headers=TABS[tab];sh.appendRow(headers.map(h=>obj[h]===undefined?"":obj[h]));}
+function log_(actor,action,recordId){appendObject_("AuditLog",{eventId:Utilities.getUuid(),actor,action,recordId,createdAt:new Date().toISOString()});}
+function json_(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}
